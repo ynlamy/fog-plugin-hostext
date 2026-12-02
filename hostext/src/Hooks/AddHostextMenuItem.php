@@ -11,6 +11,9 @@
  * @link     https://github.com/ynlamy/fog-plugin-hostext
  * @link     https://fogproject.org
  */
+
+namespace FOG\Plugins\Hostext\Hooks;
+
 /**
  * Adds the Hostext menu item.
  *
@@ -21,7 +24,7 @@
  * @link     https://github.com/ynlamy/fog-plugin-hostext
  * @link     https://fogproject.org
  */
-class AddHostextMenuItem extends Hook
+class AddHostextMenuItem extends \FOG\Base\Hook
 {
     /**
      * The name of this hook.
@@ -34,7 +37,7 @@ class AddHostextMenuItem extends Hook
      *
      * @var string
      */
-    public $description = 'Add menu item for hostext';
+    public $description = 'Add menu item for Host Ext';
     /**
      * The active flag.
      *
@@ -55,31 +58,30 @@ class AddHostextMenuItem extends Hook
     public function __construct()
     {
         parent::__construct();
-        if (!in_array($this->node, (array)self::$pluginsinstalled)) {
+        $this->registerInstalled([
+            ['MAIN_MENU_DATA', 'menuData'],
+            ['SEARCH_PAGES', 'addSearch'],
+            ['PAGES_WITH_OBJECTS', 'addPageWithObject'],
+            ['PERMISSION_REGISTRY_DATA', 'permData'],
+            ['SUB_MENULINK_DATA', 'menuUpdate'],
+        ]);
+    }
+    /**
+     * Add the new items beyond list/create.
+     *
+     * @param mixed $arguments The items to modify.
+     *
+     * @return void
+     */
+    public function menuUpdate($arguments)
+    {
+        if ($arguments['node'] != $this->node) {
             return;
         }
-        self::$HookManager
-            ->register(
-                'MAIN_MENU_DATA',
-                array(
-                    $this,
-                    'menuData'
-                )
-            )
-            ->register(
-                'SEARCH_PAGES',
-                array(
-                    $this,
-                    'addSearch'
-                )
-            )
-            ->register(
-                'PAGES_WITH_OBJECTS',
-                array(
-                    $this,
-                    'addPageWithObject'
-                )
-            );
+        $arguments['menu']['list'] = _('List All Host Exts');
+        $arguments['menu']['add'] = _('Create New Host Ext');
+        $arguments['menu']['export'] = _('Export Host Ext');
+        $arguments['menu']['import'] = _('Import Host Ext');
     }
     /**
      * The menu data to change.
@@ -90,18 +92,11 @@ class AddHostextMenuItem extends Hook
      */
     public function menuData($arguments)
     {
-        self::arrayInsertAfter(
-            'storage',
-            $arguments['main'],
-            $this->node,
-            array(
-                _('Host Ext'),
-                'fa fa-external-link'
-            )
-        );
+        $arguments['hook_main'][$this->node]
+            = [_('Host Ext'), 'fas fa-external-link'];
     }
     /**
-     * Adds the Hostext page to search elements.
+     * Adds the hostext page to search elements.
      *
      * @param mixed $arguments The arguments to change.
      *
@@ -109,10 +104,10 @@ class AddHostextMenuItem extends Hook
      */
     public function addSearch($arguments)
     {
-        array_push($arguments['searchPages'], $this->node);
+        $arguments['searchPages'][] = $this->node;
     }
     /**
-     * Adds the Hostext page to objects elements.
+     * Adds the hostext to objects elements.
      *
      * @param mixed $arguments The arguments to change.
      *
@@ -120,6 +115,20 @@ class AddHostextMenuItem extends Hook
      */
     public function addPageWithObject($arguments)
     {
-        array_push($arguments['PagesWithObjects'], $this->node);
+        $arguments['PagesWithObjects'][] = $this->node;
+    }
+    /**
+     * Registers this plugin's permission node and actions so its pages
+     * are gated by RBAC and shown in the role permission matrix.
+     *
+     * @param mixed $arguments The permission registry to modify.
+     *
+     * @return void
+     */
+    public function permData($arguments)
+    {
+        $arguments['registry'][$this->node] = [
+            'view', 'create', 'edit', 'delete'
+        ];
     }
 }

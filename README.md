@@ -6,11 +6,16 @@ This plugin have been created by Yoann LAMY under the terms of the [GNU General 
 
 ![Preview](fog-plugin-hostext.gif)
 
-This plugin has been tested with [FOG Project](https://fogproject.org/) v1.5.10.1815.
+This plugin requires [FOG Project](https://fogproject.org/) 1.6.0.
 
 ### Installation
 
-Extract the contents of this ZIP file into the FOG Project web content folder (usually /var/www/html/fog/lib/plugins/) :
+Extract the contents of this TAR.GZ file into the FOG Project third-party plugin folder (usually /opt/fog/plugins/) :
 ```
-unzip fog-plugin-hostext.zip -d /var/www/html/fog/lib/plugins/
+tar -xzf fog-plugin-hostext-1.6.0.tar.gz -C /opt/fog/plugins/
 ```
+
+Plugins installed in /opt/fog/plugins/ are kept when FOG Project is upgraded.
+
+Plugin System must be activated.
+Then in the UI, install and activate this plugin in **Plugins** and **List Available Plugins**.

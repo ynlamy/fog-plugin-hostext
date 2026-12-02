@@ -1,48 +1,51 @@
 <?php
 /**
- * Adds the Hostext report type.
+ * Sets the javascript files up for this plugin.
  *
  * PHP version 5
- * 
- * @category AddHostextType
+ *
+ * @category AddHostextJS
  * @package  FOGProject
  * @author   Yoann LAMY
  * @license  http://opensource.org/licenses/gpl-3.0 GPLv3
  * @link     https://github.com/ynlamy/fog-plugin-hostext
  * @link     https://fogproject.org
  */
+
+namespace FOG\Plugins\Hostext\Hooks;
+
 /**
- * Adds the Hostext report type.
- * 
- * @category AddHostextType
+ * Sets the javascript files up for this plugin.
+ *
+ * @category AddHostextJS
  * @package  FOGProject
  * @author   Yoann LAMY
  * @license  http://opensource.org/licenses/gpl-3.0 GPLv3
  * @link     https://github.com/ynlamy/fog-plugin-hostext
  * @link     https://fogproject.org
  */
- class AddHostextType extends Hook
+class AddHostextJS extends \FOG\Base\Hook
 {
     /**
      * The name of this hook.
      *
      * @var string
      */
-    public $name = 'AddHostextType';
+    public $name = 'AddHostextJS';
     /**
-     * The description of this hook.
+     * The description.
      *
      * @var string
      */
-    public $description = 'Add Report Management Type';
+    public $description = 'Add Host Ext JS files.';
     /**
-     * The active flag.
+     * For posterity.
      *
      * @var bool
      */
     public $active = true;
     /**
-     * The node this hook enacts with.
+     * What plugin this works against.
      *
      * @var string
      */
@@ -55,16 +58,21 @@
     public function __construct()
     {
         parent::__construct();
-        if (!in_array($this->node, (array)self::$pluginsinstalled)) {
-            return;
-        }
-        self::$HookManager
-            ->register(
-                'REPORT_TYPES',
-                array(
-                    $this,
-                    'reportTypes'
-                )
-            );
+        $this->registerInstalled([
+            ['PAGE_JS_FILES', 'injectJSFiles'],
+        ]);
+    }
+    /**
+     * The files we need to inject.
+     *
+     * @param mixed $arguments The arguments to modify.
+     *
+     * @return void
+     */
+    public function injectJSFiles($arguments)
+    {
+        $this->injectPluginJS($arguments, [
+            'hostext' => ['fallback' => true],
+        ]);
     }
 }
